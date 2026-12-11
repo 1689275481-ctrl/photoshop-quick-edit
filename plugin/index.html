@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>快捷改图</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="panel">
+    <section id="composer" class="composer" aria-label="AI 改图">
+      <div id="panel-body" class="panel-body">
+        <div class="composer-scroll">
+          <div class="composer-fields">
+            <header class="panel-header">
+              <div class="panel-title">局部改图</div>
+              <div id="queue-notice" class="hint is-hidden" role="status"></div>
+              <button id="queue-toggle" class="text-button" type="button" aria-expanded="false" aria-controls="queue-detail">队列</button>
+              <div id="settings-button" class="icon-button" role="button" tabindex="0" aria-label="设置" title="设置"><img src="icons/settings.png" alt=""></div>
+            </header>
+            <div id="status" class="status" role="status" aria-live="polite"></div>
+            <section id="queue-detail" class="is-hidden" aria-label="区域队列">
+              <div id="queue-list"></div>
+              <div class="hint">队列仅在本次 Photoshop 会话中保留。</div>
+            </section>
+            <div class="editor">
+              <div class="reference-bar">
+                <div id="reference-list" class="reference-list is-hidden" aria-label="参考图片"></div>
+                <div id="add-reference" class="reference-add" role="button" tabindex="0" aria-label="添加参考图" title="添加参考图"><span aria-hidden="true">+</span><span>参考图</span></div>
+                <button id="paste-reference" class="text-button" type="button" aria-label="粘贴剪贴板图片" title="粘贴剪贴板图片">粘贴</button>
+                <div id="transparent-option" class="is-hidden"><sp-checkbox id="transparent-background" title="优先请求透明素材，必要时使用 Photoshop 选择主体">透明背景</sp-checkbox></div>
+              </div>
+              <textarea id="prompt" placeholder="描述选框内需要修改的内容…" aria-label="提示词"></textarea>
+              <div id="prompt-readback" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+        <section id="model-options" class="options is-hidden" aria-label="模型">
+          <div class="option-title">模型</div>
+          <div id="model-list"></div>
+        </section>
+        <section id="ratio-options" class="options is-hidden" aria-label="比例">
+          <div class="option-title">比例</div>
+          <div id="ratio-grid" class="ratio-grid"></div>
+        </section>
+        <section id="size-options" class="options is-hidden" aria-label="分辨率">
+          <div class="option-title">分辨率</div>
+          <div id="size-list" class="size-list"></div>
+        </section>
+        <section id="count-options" class="options is-hidden" aria-label="生成数量">
+          <div class="option-title">生成数量</div>
+          <div id="count-list" class="count-list"></div>
+        </section>
+      </div>
+      <div class="toolbar">
+        <div id="model-button" class="tool model-tool" role="button" tabindex="0" aria-label="选择模型" aria-controls="model-options" aria-expanded="false"><span id="model-value">模型</span><span class="chevron" aria-hidden="true"></span></div>
+        <div id="ratio-button" class="tool ratio-tool" role="button" tabindex="0" aria-label="选择比例" aria-controls="ratio-options" aria-expanded="false">
+          <span id="ratio-current-icon" class="ratio-icon" aria-hidden="true"></span>
+          <span id="ratio-value">1:1</span>
+        </div>
+        <button id="size-button" class="tool size-tool" type="button" aria-label="选择分辨率" aria-controls="size-options" aria-expanded="false">2K</button>
+        <button id="count-button" class="tool count-tool" type="button" aria-label="每次生成数量" aria-controls="count-options" aria-expanded="false">x1</button>
+        <div id="send" class="send" role="button" tabindex="0" title="生成（Ctrl+Enter）"><span id="send-label">生成</span><img class="send-arrow" src="icons/send.png" alt=""></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="settings">
+    <div class="settings-content">
+      <div class="settings-fields">
+        <sp-heading size="S">快捷改图设置</sp-heading>
+        <sp-textfield id="api-url" placeholder="输入服务商的 HTTPS API 地址">
+          <sp-label slot="label">API 地址</sp-label>
+        </sp-textfield>
+        <div class="key-row">
+          <sp-textfield id="api-key" type="password" placeholder="输入 API Key">
+            <sp-label slot="label">API Key</sp-label>
+          </sp-textfield>
+          <sp-textfield id="api-key-visible" type="text" class="is-hidden" placeholder="输入 API Key">
+            <sp-label slot="label">API Key</sp-label>
+          </sp-textfield>
+          <div id="key-toggle" class="icon-button" role="button" tabindex="0" aria-label="显示 API Key" aria-pressed="false" title="显示 API Key"><img id="key-eye" src="icons/eye.png" alt=""></div>
+        </div>
+        <sp-body id="key-status" class="hint"></sp-body>
+        <div class="cache-row">
+          <sp-textfield id="cache-path" placeholder="默认临时目录">
+            <sp-label slot="label">缓存目录</sp-label>
+          </sp-textfield>
+          <sp-button id="browse-cache" variant="secondary">浏览</sp-button>
+        </div>
+        <sp-body id="cache-note" class="hint"></sp-body>
+        <div class="settings-row">
+          <sp-heading size="XS">模型</sp-heading>
+          <sp-button id="add-model" variant="secondary" quiet>添加模型</sp-button>
+        </div>
+        <sp-body class="hint">填写服务商提供的模型 ID 即可。接口默认自动识别，也可按文档指定。</sp-body>
+        <div id="settings-models"></div>
+        <sp-body id="settings-error" class="error" role="alert"></sp-body>
+      </div>
+      <div class="settings-actions">
+        <sp-button id="close-settings" variant="secondary" quiet>取消</sp-button>
+        <sp-button id="save-settings" variant="primary">保存</sp-button>
+      </div>
+    </div>
+  </dialog>
+  <script src="main.js"></script>
+</body>
+</html>
